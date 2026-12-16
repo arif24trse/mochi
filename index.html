@@ -2,173 +2,313 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mochi Remote Control</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Mochi Control — ICHA ♥</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --accent: #38bdf8;
-      --pink: #f43f5e;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
       margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #161822 0%, #232738 100%);
+      color: #f4f6fb;
       min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 20px;
+      padding: 16px;
     }
-    .container {
+    .card {
       width: 100%;
       max-width: 420px;
-      background: var(--card);
+      background: rgba(32, 36, 52, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 24px;
-      padding: 24px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-      border: 1px solid rgba(255,255,255,0.08);
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      text-align: center;
     }
     .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-    h1 { font-size: 1.3rem; margin: 0; }
+    .header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.5px;
+    }
+    .header h1 span {
+      color: #ff6b9d;
+    }
     .badge {
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(244, 63, 94, 0.2);
-      color: #fda4af;
-      font-weight: 600;
-    }
-    .badge.connected {
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-    }
-    .oled-preview {
-      background: #020617;
-      border: 2px solid #334155;
-      border-radius: 16px;
-      height: 110px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      display: inline-flex;
       align-items: center;
-      margin-bottom: 20px;
-      color: var(--accent);
-      text-align: center;
-      padding: 10px;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.07);
+      color: #b8c0d4;
     }
-    .oled-preview span { font-size: 2rem; margin-bottom: 4px; }
-    .oled-preview p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+    .dot.online { background: #10b981; }
+    .dot.offline { background: #ef4444; }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
-      margin-bottom: 14px;
     }
     button {
       border: none;
-      border-radius: 14px;
-      padding: 14px 10px;
+      border-radius: 16px;
+      padding: 14px 12px;
       font-size: 0.95rem;
       font-weight: 600;
+      color: #fff;
+      background: #2f354d;
       cursor: pointer;
-      background: #334155;
-      color: var(--text);
-      transition: transform 0.12s, background 0.2s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      transition: transform 0.1s ease, background 0.15s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
-    button:active { transform: scale(0.96); }
-    button:hover { background: #475569; }
+    button:active {
+      transform: scale(0.95);
+    }
     .btn-hbd {
-      width: 100%;
+      grid-column: span 2;
       background: linear-gradient(135deg, #ec4899, #f43f5e);
-      color: white;
-      padding: 16px;
       font-size: 1rem;
-      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.35);
     }
-    .btn-hbd:hover { background: linear-gradient(135deg, #db2777, #e11d48); }
-    .topic-info {
-      margin-top: 16px;
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--muted);
+    .btn-game-menu {
+      grid-column: span 2;
+      margin-top: 6px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      font-size: 1.02rem;
+      padding: 16px;
+    }
+
+    /* --- MODE JOYSTICK GAMEPAD --- */
+    .hidden { display: none !important; }
+    .gamepad-box {
+      margin-top: 8px;
+      padding: 16px;
+      border-radius: 20px;
+      background: #1b1e2b;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .gamepad-title {
+      font-size: 0.9rem;
+      color: #93c5fd;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    .joy-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .btn-joy {
+      height: 86px;
+      font-size: 1.25rem;
+      border-radius: 20px;
+      background: #334155;
+      border: 2px solid #475569;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-joy small {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: #cbd5e1;
+    }
+    .btn-joy:active, .btn-joy.pressed {
+      background: #2563eb;
+      border-color: #60a5fa;
+      transform: scale(0.96);
+    }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .btn-confirm {
+      background: linear-gradient(135deg, #10b981, #059669);
+      padding: 15px 10px;
+    }
+    .btn-back {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      padding: 15px 10px;
+    }
+    .toast {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      min-height: 18px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="card">
     <div class="header">
-      <h1>🤖 Mochi Controller</h1>
-      <div id="statusBadge" class="badge">Connecting...</div>
+      <h1>Mochi <span>ICHA ♥</span></h1>
+      <div class="badge">
+        <span id="connDot" class="dot"></span>
+        <span id="connText">Menghubungkan MQTT...</span>
+      </div>
     </div>
 
-    <div class="oled-preview">
-      <span id="previewIcon">👀</span>
-      <p id="previewText">Siap mengirim ekspresi ke Mochi</p>
+    <!-- TAMPILAN 1: MENU EKSPRESI NORMAL -->
+    <div id="expressionPanel" class="grid">
+      <button onclick="sendCmd('happy')">😊 Happy</button>
+      <button onclick="sendCmd('excited')">🤩 Excited</button>
+      <button onclick="sendCmd('sleepy')">😴 Sleepy (zZZ)</button>
+      <button onclick="sendCmd('angry')">😠 Angry</button>
+      <button onclick="sendCmd('scream')">😱 Scream</button>
+      <button onclick="sendCmd('dizzy')">😵 Dizzy</button>
+      <button class="btn-hbd" onclick="sendCmd('hbd')">🎂 Ucapan Ulang Tahun (HBD)</button>
+      <button class="btn-game-menu" onclick="enterGameMode()">🎮 Menu Game</button>
     </div>
 
-    <div class="grid">
-      <button onclick="sendCmd('happy', '😊', 'Ekspresi Senang')">😊 Happy</button>
-      <button onclick="sendCmd('angry', '😠', 'Ekspresi Marah')">😠 Angry</button>
-      <button onclick="sendCmd('sleepy', '😴', 'Ekspresi Mengantuk')">😴 Sleepy</button>
-      <button onclick="sendCmd('excited', '🤩', 'Ekspresi Berbinar')">🤩 Excited</button>
-      <button onclick="sendCmd('scream', '😱', 'Ekspresi Kaget')">😱 Scream</button>
-      <button onclick="sendCmd('normal', '😐', 'Kembali Standby')">😐 Normal</button>
+    <!-- TAMPILAN 2: JOYSTICK & KONTROL GAME -->
+    <div id="joystickPanel" class="gamepad-box hidden">
+      <div class="gamepad-title">🕹️ MODE JOYSTICK GAME</div>
+      <div class="joy-row">
+        <button id="btnLeft" class="btn-joy">
+          ◀ KIRI
+          <small>Naik / Geser Kiri</small>
+        </button>
+        <button id="btnRight" class="btn-joy">
+          KANAN ▶
+          <small>Turun / Geser Kanan</small>
+        </button>
+      </div>
+      <div class="action-row">
+        <button class="btn-confirm" onclick="sendCmd('joy_confirm')">✅ Konfirmasi / Mulai</button>
+        <button class="btn-back" onclick="exitGameMode()">↩ Kembali Standby</button>
+      </div>
     </div>
 
-    <button class="btn-hbd" onclick="sendCmd('hbd', '🎂', 'Memutar Kejutan Ulang Tahun!')">
-      🎂 Tampilkan HBD & Kue Bintang
-    </button>
-
-    <div class="topic-info">
-      Topic: <code>mochi/ayip/control</code>
-    </div>
+    <div id="feedback" class="toast">Siap mengirim perintah ke Mochi</div>
   </div>
 
   <script>
     const TOPIC_CMD = "mochi/ayip/control";
-    const badge = document.getElementById("statusBadge");
-    const previewIcon = document.getElementById("previewIcon");
-    const previewText = document.getElementById("previewText");
+    const TOPIC_STATUS = "mochi/ayip/status";
+    const BROKER_URL = "wss://broker.hivemq.com:8884/mqtt";
 
-    // Koneksi WSS (HTTPS-safe) ke HiveMQ Public Broker
-    const client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt", {
-      clientId: "WebMochi-" + Math.random().toString(16).substr(2, 8)
+    const connDot = document.getElementById("connDot");
+    const connText = document.getElementById("connText");
+    const feedback = document.getElementById("feedback");
+    const expressionPanel = document.getElementById("expressionPanel");
+    const joystickPanel = document.getElementById("joystickPanel");
+
+    const client = mqtt.connect(BROKER_URL, {
+      clientId: "MochiWeb_" + Math.random().toString(16).slice(2, 8),
+      clean: true,
+      reconnectPeriod: 3000
     });
 
     client.on("connect", () => {
-      badge.textContent = "Connected";
-      badge.classList.add("connected");
+      connDot.className = "dot online";
+      connText.textContent = "Terhubung ke Mochi";
+      client.subscribe(TOPIC_STATUS);
     });
 
-    client.on("close", () => {
-      badge.textContent = "Disconnected";
-      badge.classList.remove("connected");
+    client.on("reconnect", () => {
+      connDot.className = "dot";
+      connText.textContent = "Menyambung ulang...";
     });
 
-    function sendCmd(cmd, icon, label) {
+    client.on("offline", () => {
+      connDot.className = "dot offline";
+      connText.textContent = "Terputus";
+    });
+
+    client.on("message", (topic, message) => {
+      const msg = message.toString().trim();
+      if (topic === TOPIC_STATUS) {
+        if (msg === "GAME_MENU") {
+          showJoystickUI(true);
+        } else if (msg === "STANDBY" || msg === "ONLINE") {
+          showJoystickUI(false);
+        }
+      }
+    });
+
+    function sendCmd(cmd) {
       if (!client.connected) {
-        alert("Broker MQTT belum terhubung, tunggu sebentar.");
+        feedback.textContent = "Belum terhubung ke broker MQTT!";
         return;
       }
       client.publish(TOPIC_CMD, cmd);
-      previewIcon.textContent = icon;
-      previewText.textContent = label + " terkirim!";
+      feedback.textContent = "Perintah terkirim: " + cmd;
     }
+
+    function showJoystickUI(active) {
+      if (active) {
+        expressionPanel.classList.add("hidden");
+        joystickPanel.classList.remove("hidden");
+      } else {
+        joystickPanel.classList.add("hidden");
+        expressionPanel.classList.remove("hidden");
+      }
+    }
+
+    function enterGameMode() {
+      sendCmd("game_menu");
+      showJoystickUI(true);
+    }
+
+    function exitGameMode() {
+      sendCmd("game_back");
+      showJoystickUI(false);
+    }
+
+    // Bind tombol joystick (mendukung sentuh layar HP & klik mouse untuk tahan/lepas)
+    function bindJoystickButton(elementId, downCmd, upCmd) {
+      const btn = document.getElementById(elementId);
+      let isDown = false;
+
+      const press = (e) => {
+        e.preventDefault();
+        if (isDown) return;
+        isDown = true;
+        btn.classList.add("pressed");
+        sendCmd(downCmd);
+      };
+
+      const release = (e) => {
+        e.preventDefault();
+        if (!isDown) return;
+        isDown = false;
+        btn.classList.remove("pressed");
+        sendCmd(upCmd);
+      };
+
+      btn.addEventListener("touchstart", press, { passive: false });
+      btn.addEventListener("touchend", release, { passive: false });
+      btn.addEventListener("touchcancel", release, { passive: false });
+      btn.addEventListener("mousedown", press);
+      btn.addEventListener("mouseup", release);
+      btn.addEventListener("mouseleave", release);
+    }
+
+    bindJoystickButton("btnLeft", "joy_left_down", "joy_left_up");
+    bindJoystickButton("btnRight", "joy_right_down", "joy_right_up");
   </script>
 </body>
 </html>
