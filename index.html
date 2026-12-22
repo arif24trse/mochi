@@ -2,376 +2,487 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mochi punya ICHA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Mochi Control — ICHA ♥</title>
 
   <!-- PWA Config (1 File Icon: 512x512) -->
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#1b1526" />
   <link rel="apple-touch-icon" href="icon-512.png" />
 
-  <!-- MQTT.js over WebSocket Secure -->
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --red: #ef4444;
-      --pink: #ec4899;
-      --amber: #f59e0b;
-    }
-
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
-
     body {
       margin: 0;
-      padding: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #1b1526 0%, #2d1f3d 55%, #1f2238 100%);
+      color: #f4f6fb;
       min-height: 100vh;
-    }
-
-    .container {
-      max-width: 480px;
-      margin: 0 auto;
-      padding-bottom: 32px;
-    }
-
-    .header {
-      background: var(--card);
-      border-radius: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       padding: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      overflow-x: hidden;
+      position: relative;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    /* Animasi Love Melayang di Background */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .float-heart {
+      position: absolute;
+      bottom: -30px;
+      color: rgba(255, 107, 157, 0.25);
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
     }
 
-    .brand img {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 2px solid var(--pink);
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(34, 28, 48, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 143, 185, 0.22);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      text-align: center;
     }
-
-    .brand h1 {
+    .header {
+      margin-bottom: 16px;
+    }
+    .header h1 {
       margin: 0;
-      font-size: 18px;
-      line-height: 1.2;
+      font-size: 1.55rem;
+      letter-spacing: 0.5px;
     }
-
-    .status {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .header h1 span {
+      color: #ff6b9d;
+    }
+    .sub-love {
+      font-size: 0.82rem;
+      color: #f9a8d4;
       margin-top: 4px;
     }
-
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: #d8dee9;
+    }
     .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--red);
-      display: inline-block;
+      background: #f59e0b;
     }
+    .dot.online { background: #10b981; }
+    .dot.offline { background: #ef4444; }
 
-    .dot.online {
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-    }
-
+    /* Tombol Download Aplikasi (PWA) */
     .install-wrap {
-      margin-bottom: 16px;
+      margin-top: 10px;
     }
-
     #installBtn {
       width: 100%;
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: none;
-      background: var(--green);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 14px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 600;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      transition: transform 0.1s ease, opacity 0.2s ease;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
     }
-
-    #installBtn:active {
-      transform: scale(0.98);
-    }
-
     #installBtn:disabled {
-      background: #475569;
+      background: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
       cursor: default;
     }
 
-    .section {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-    }
-
-    .section-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--accent);
-      margin: 0 0 12px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .grid-2 {
+    .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      gap: 11px;
     }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    button.ctrl-btn {
-      padding: 12px 10px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease;
-    }
-
-    button.ctrl-btn:active {
-      transform: scale(0.95);
-      background: var(--accent);
-      color: #0f172a;
-    }
-
-    button.ctrl-btn.pink {
-      background: linear-gradient(135deg, #ec4899, #be185d);
-    }
-
-    button.ctrl-btn.red {
-      background: #b91c1c;
-    }
-
-    button.ctrl-btn.amber {
-      background: #d97706;
-    }
-
-    button.ctrl-btn.full {
-      grid-column: 1 / -1;
-    }
-
-    .joy-pad {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .joy-btn {
-      padding: 18px 10px;
-      font-size: 16px;
-      font-weight: 800;
-      border-radius: 14px;
+    button {
       border: none;
-      background: #0284c7;
-      color: #ffffff;
+      border-radius: 16px;
+      padding: 13px 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #fff;
+      background: #352f4c;
       cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+    .span-2 { grid-column: span 2; }
+    .btn-hbd {
+      background: linear-gradient(135deg, #ec4899, #f43f5e);
+      font-size: 0.98rem;
+    }
+    .btn-foryou {
+      background: linear-gradient(135deg, #ff6b9d, #fb7185);
+      font-size: 1rem;
+      padding: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .btn-melody-menu {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      font-size: 0.98rem;
+      padding: 14px;
+    }
+    .btn-game-menu {
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      font-size: 0.98rem;
+      padding: 14px;
     }
 
-    .joy-btn.ok {
-      background: var(--green);
+    /* Kotak Panel Tambahan */
+    .hidden { display: none !important; }
+    .panel-box {
+      margin-top: 8px;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(24, 20, 36, 0.85);
+      border: 1px solid rgba(255, 143, 185, 0.2);
+    }
+    .panel-title {
+      font-size: 0.95rem;
+      color: #f9a8d4;
+      margin-bottom: 14px;
+      font-weight: 700;
     }
 
-    .joy-btn:active {
-      transform: scale(0.94);
+    /* Joypad */
+    .joy-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .btn-joy {
+      height: 86px;
+      font-size: 1.2rem;
+      border-radius: 20px;
+      background: #334155;
+      border: 2px solid #475569;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-joy small {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: #cbd5e1;
+    }
+    .btn-joy:active, .btn-joy.pressed {
+      background: #2563eb;
+      border-color: #60a5fa;
+      transform: scale(0.96);
+    }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .btn-confirm {
+      background: linear-gradient(135deg, #10b981, #059669);
+      padding: 14px 10px;
+    }
+    .btn-back {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      padding: 14px 10px;
     }
 
-    .footer {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 10px;
+    /* Pesan Romantis "Untuk Kamu" */
+    .love-quote {
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: #ffe4ee;
+      background: rgba(255, 107, 157, 0.12);
+      border: 1px dashed rgba(255, 107, 157, 0.45);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toast {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: #cbbad0;
+      min-height: 18px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- HEADER -->
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <div class="card">
     <div class="header">
-      <div class="brand">
-        <img src="icon-512.png" alt="Mochi ICHA" />
-        <div>
-          <h1>Mochi punya ICHA</h1>
-          <div class="status">
-            <span id="statusDot" class="dot"></span>
-            <span id="statusText">Menghubungkan...</span>
-          </div>
-        </div>
+      <h1>Mochi <span>ICHA ♥</span></h1>
+      <div class="sub-love">♥ Dibuat spesial dari mas untuk kamu ♥</div>
+      <div class="badge">
+        <span id="connDot" class="dot"></span>
+        <span id="connText">Menghubungkan MQTT...</span>
+      </div>
+      <div class="install-wrap">
+        <button id="installBtn">📲 Download Aplikasi</button>
       </div>
     </div>
 
-    <!-- TOMBOL DOWNLOAD APLIKASI (PWA) -->
-    <div class="install-wrap">
-      <button id="installBtn">Download Aplikasi</button>
+    <!-- TAMPILAN 1: MENU UTAMA EKSPRESI -->
+    <div id="expressionPanel" class="grid">
+      <button onclick="sendCmd('happy')">😊 Happy</button>
+      <button onclick="sendCmd('excited')">🤩 Excited</button>
+      <button onclick="sendCmd('sleepy')">😴 Sleepy (zZZ)</button>
+      <button onclick="sendCmd('angry')">😠 Angry</button>
+      <button onclick="sendCmd('scream')">😱 Scream</button>
+      <button onclick="sendCmd('dizzy')">😵 Dizzy</button>
+      <button class="btn-hbd span-2" onclick="sendCmd('hbd')">🎂 Ucapan Ulang Tahun (HBD)</button>
+      <button class="btn-foryou span-2" onclick="openForYou()">💌 Untuk Kamu ♥</button>
+      <button class="btn-melody-menu" onclick="openMelodyMenu()">🎵 Menu Melodi</button>
+      <button class="btn-game-menu" onclick="enterGameMode()">🎮 Menu Game</button>
     </div>
 
-    <!-- EKSPRESI WAJAH -->
-    <div class="section">
-      <div class="section-title">
-        <span>Ekspresi Mochi</span>
-      </div>
-      <div class="grid-3">
-        <button class="ctrl-btn" onclick="sendCmd('happy')">Senang</button>
-        <button class="ctrl-btn" onclick="sendCmd('angry')">Marah</button>
-        <button class="ctrl-btn" onclick="sendCmd('sleepy')">Ngantuk</button>
-        <button class="ctrl-btn" onclick="sendCmd('excited')">Semangat</button>
-        <button class="ctrl-btn" onclick="sendCmd('scream')">Kaget</button>
-        <button class="ctrl-btn" onclick="sendCmd('dizzy')">Pusing</button>
-        <button class="ctrl-btn pink full" onclick="sendCmd('hbd')">🎉 Ulang Tahun (HBD)</button>
-      </div>
-    </div>
-
-    <!-- 7 MELODI BUZZER -->
-    <div class="section">
-      <div class="section-title">
-        <span>Putar Melodi (7 Lagu)</span>
-      </div>
-      <div class="grid-2">
-        <button class="ctrl-btn" onclick="sendCmd('melody_mario')">1. Super Mario</button>
-        <button class="ctrl-btn" onclick="sendCmd('melody_furelise')">2. Fur Elise</button>
-        <button class="ctrl-btn" onclick="sendCmd('melody_twinkle')">3. Twinkle Star</button>
-        <button class="ctrl-btn" onclick="sendCmd('melody_jingle')">4. Jingle Bells</button>
-        <button class="ctrl-btn" onclick="sendCmd('melody_ode')">5. Ode to Joy</button>
-        <button class="ctrl-btn" onclick="sendCmd('melody_nokia')">6. Nokia Tune</button>
-        <button class="ctrl-btn pink" onclick="sendCmd('melody_hbd')">7. Happy Birthday</button>
-        <button class="ctrl-btn red" onclick="sendCmd('melody_stop')">⏹ Stop Melodi</button>
+    <!-- TAMPILAN 2: MENU 7 MELODI -->
+    <div id="melodyPanel" class="panel-box hidden">
+      <div class="panel-title">🎵 PILIH 7 MELODI BUZZER</div>
+      <div class="grid">
+        <button onclick="sendCmd('melody_mario')">🍄 Super Mario</button>
+        <button onclick="sendCmd('melody_hbd')">🎂 Happy Birthday</button>
+        <button onclick="sendCmd('melody_furelise')">🎹 Fur Elise</button>
+        <button onclick="sendCmd('melody_twinkle')">⭐ Twinkle Star</button>
+        <button onclick="sendCmd('melody_jingle')">🔔 Jingle Bells</button>
+        <button onclick="sendCmd('melody_ode')">🎶 Ode to Joy</button>
+        <button class="span-2" onclick="sendCmd('melody_nokia')">📱 Nokia Tune</button>
+        <button class="btn-back" onclick="sendCmd('melody_stop')">⏹ Stop Lagu</button>
+        <button class="btn-confirm" onclick="showPanel('expression')">↩ Kembali</button>
       </div>
     </div>
 
-    <!-- GAME & JOYSTICK -->
-    <div class="section">
-      <div class="section-title">
-        <span>Mini Game & Joystick</span>
-        <span id="deviceState" style="color: var(--muted); font-size: 12px;">STANDBY</span>
+    <!-- TAMPILAN 3: JOYSTICK & KONTROL GAME -->
+    <div id="joystickPanel" class="panel-box hidden">
+      <div class="panel-title">🕹️ MODE JOYSTICK GAME</div>
+      <div class="joy-row">
+        <button id="btnLeft" class="btn-joy">
+          ◀ KIRI
+          <small>Naik / Geser Kiri</small>
+        </button>
+        <button id="btnRight" class="btn-joy">
+          KANAN ▶
+          <small>Turun / Geser Kanan</small>
+        </button>
       </div>
-      <div class="grid-2">
-        <button class="ctrl-btn amber" onclick="sendCmd('game_menu')">🎮 Buka Menu Game</button>
-        <button class="ctrl-btn red" onclick="sendCmd('game_back')">↩ Keluar Game</button>
-      </div>
-      <div class="joy-pad">
-        <button
-          class="joy-btn"
-          id="btnLeft"
-          onmousedown="sendCmd('joy_left_down')"
-          onmouseup="sendCmd('joy_left_up')"
-          onmouseleave="sendCmd('joy_left_up')"
-          ontouchstart="event.preventDefault(); sendCmd('joy_left_down')"
-          ontouchend="event.preventDefault(); sendCmd('joy_left_up')"
-        >◀ KIRI</button>
-
-        <button class="joy-btn ok" onclick="sendCmd('joy_confirm')">OK</button>
-
-        <button
-          class="joy-btn"
-          id="btnRight"
-          onmousedown="sendCmd('joy_right_down')"
-          onmouseup="sendCmd('joy_right_up')"
-          onmouseleave="sendCmd('joy_right_up')"
-          ontouchstart="event.preventDefault(); sendCmd('joy_right_down')"
-          ontouchend="event.preventDefault(); sendCmd('joy_right_up')"
-        >KANAN ▶</button>
+      <div class="action-row">
+        <button class="btn-confirm" onclick="sendCmd('joy_confirm')">✅ Konfirmasi / Mulai</button>
+        <button class="btn-back" onclick="exitGameMode()">↩ Kembali Standby</button>
       </div>
     </div>
 
-    <div class="footer">from: mas ayip</div>
+    <!-- TAMPILAN 4: PESAN "UNTUK KAMU" -->
+    <div id="forYouPanel" class="panel-box hidden">
+      <div class="panel-title">💌 PESAN DARI MAS UNTUK KAMU ♥</div>
+      <div id="loveQuoteText" class="love-quote"></div>
+      <div class="action-row">
+        <button class="btn-foryou" onclick="nextLoveQuote()">♥ Baca Lagi</button>
+        <button class="btn-back" onclick="showPanel('expression')">↩ Kembali</button>
+      </div>
+    </div>
+
+    <div id="feedback" class="toast">Siap mengirim perintah ke Mochi ♥</div>
   </div>
 
-  <!-- SCRIPT MQTT -->
   <script>
-    const MQTT_BROKER = "wss://broker.hivemq.com:8884/mqtt";
     const TOPIC_CMD = "mochi/ayip/control";
     const TOPIC_STATUS = "mochi/ayip/status";
+    const BROKER_URL = "wss://broker.hivemq.com:8884/mqtt";
 
-    const statusDot = document.getElementById("statusDot");
-    const statusText = document.getElementById("statusText");
-    const deviceState = document.getElementById("deviceState");
+    const connDot = document.getElementById("connDot");
+    const connText = document.getElementById("connText");
+    const feedback = document.getElementById("feedback");
 
-    const clientId = "MochiWeb-" + Math.random().toString(16).substring(2, 10);
-    const client = mqtt.connect(MQTT_BROKER, {
-      clientId,
-      keepalive: 60,
+    const panels = {
+      expression: document.getElementById("expressionPanel"),
+      melody: document.getElementById("melodyPanel"),
+      joystick: document.getElementById("joystickPanel"),
+      forYou: document.getElementById("forYouPanel")
+    };
+
+    const loveQuotes = [
+      "Semangat terus ya kamu hari ini ♥ Jangan lupa makan dan istirahat. Mas selalu bangga banget sama semua usaha kamu.",
+      "Kalau hari kamu lagi berat atau capek, cerita aja ke mas ya. Kamu nggak harus selalu kuat sendirian ♥",
+      "Terima kasih sudah hadir dan bikin hari-hari mas jauh lebih indah. Mas sayang banget sama kamu, hari ini dan seterusnya ♥",
+      "Jangan pernah ragu sama diri kamu sendiri. Di mata mas, kamu itu hebat, cantik, dan selalu layak buat hal-hal terbaik ♥",
+      "Kapan pun kamu kangen atau butuh penyemangat, pencet aja Mochi ini. Anggap aja ini pelukan hangat dari mas buat kamu ♥",
+      "Semoga semua hal baik selalu menghampiri kamu. Sehat-sehat terus ya sayang, mas selalu doain yang terbaik buat kamu ♥"
+    ];
+    let lastQuoteIdx = -1;
+
+    function createFloatingHearts() {
+      const bg = document.getElementById("heartsBg");
+      const symbols = ["♥", "❤", "♡", "💕"];
+      for (let i = 0; i < 18; i++) {
+        const span = document.createElement("span");
+        span.className = "float-heart";
+        span.textContent = symbols[i % symbols.length];
+        span.style.left = Math.random() * 100 + "vw";
+        span.style.fontSize = (14 + Math.random() * 18) + "px";
+        span.style.animationDuration = (7 + Math.random() * 7) + "s";
+        span.style.animationDelay = (Math.random() * 6) + "s";
+        bg.appendChild(span);
+      }
+    }
+    createFloatingHearts();
+
+    function showPanel(name) {
+      Object.keys(panels).forEach(k => {
+        if (k === name) panels[k].classList.remove("hidden");
+        else panels[k].classList.add("hidden");
+      });
+    }
+
+    function openMelodyMenu() {
+      showPanel("melody");
+      feedback.textContent = "Pilih salah satu melodi untuk diputar ♥";
+    }
+
+    function openForYou() {
+      nextLoveQuote();
+      showPanel("forYou");
+      sendCmd("happy");
+    }
+
+    function nextLoveQuote() {
+      let idx = Math.floor(Math.random() * loveQuotes.length);
+      if (idx === lastQuoteIdx) idx = (idx + 1) % loveQuotes.length;
+      lastQuoteIdx = idx;
+      document.getElementById("loveQuoteText").textContent = loveQuotes[idx];
+    }
+
+    const client = mqtt.connect(BROKER_URL, {
+      clientId: "MochiWeb_" + Math.random().toString(16).slice(2, 8),
+      clean: true,
       reconnectPeriod: 3000
     });
 
     client.on("connect", () => {
-      statusDot.classList.add("online");
-      statusText.textContent = "Terhubung ke MQTT";
+      connDot.className = "dot online";
+      connText.textContent = "Terhubung ke Mochi ♥";
       client.subscribe(TOPIC_STATUS);
     });
 
     client.on("reconnect", () => {
-      statusDot.classList.remove("online");
-      statusText.textContent = "Menghubungkan ulang...";
+      connDot.className = "dot";
+      connText.textContent = "Menyambung ulang...";
     });
 
     client.on("offline", () => {
-      statusDot.classList.remove("online");
-      statusText.textContent = "Terputus";
+      connDot.className = "dot offline";
+      connText.textContent = "Terputus";
     });
 
     client.on("message", (topic, message) => {
+      const msg = message.toString().trim();
       if (topic === TOPIC_STATUS) {
-        deviceState.textContent = message.toString();
+        if (msg === "GAME_MENU") {
+          showPanel("joystick");
+        } else if (msg === "STANDBY" || msg === "ONLINE") {
+          showPanel("expression");
+        }
       }
     });
 
     function sendCmd(cmd) {
-      if (client.connected) {
-        client.publish(TOPIC_CMD, cmd);
-      } else {
-        alert("Belum terhubung ke MQTT, tunggu sebentar...");
+      if (!client.connected) {
+        feedback.textContent = "Belum terhubung ke broker MQTT!";
+        return;
       }
+      client.publish(TOPIC_CMD, cmd);
+      feedback.textContent = "Perintah terkirim: " + cmd;
     }
-  </script>
 
-  <!-- SCRIPT PWA INSTALL -->
-  <script>
+    function enterGameMode() {
+      sendCmd("game_menu");
+      showPanel("joystick");
+    }
+
+    function exitGameMode() {
+      sendCmd("game_back");
+      showPanel("expression");
+    }
+
+    function bindJoystickButton(elementId, downCmd, upCmd) {
+      const btn = document.getElementById(elementId);
+      let isDown = false;
+
+      const press = (e) => {
+        e.preventDefault();
+        if (isDown) return;
+        isDown = true;
+        btn.classList.add("pressed");
+        sendCmd(downCmd);
+      };
+
+      const release = (e) => {
+        e.preventDefault();
+        if (!isDown) return;
+        isDown = false;
+        btn.classList.remove("pressed");
+        sendCmd(upCmd);
+      };
+
+      btn.addEventListener("touchstart", press, { passive: false });
+      btn.addEventListener("touchend", release, { passive: false });
+      btn.addEventListener("touchcancel", release, { passive: false });
+      btn.addEventListener("mousedown", press);
+      btn.addEventListener("mouseup", release);
+      btn.addEventListener("mouseleave", release);
+    }
+
+    bindJoystickButton("btnLeft", "joy_left_down", "joy_left_up");
+    bindJoystickButton("btnRight", "joy_right_down", "joy_right_up");
+
+    // --- LOGIKA PWA DOWNLOAD APLIKASI ---
     let deferredPrompt = null;
     const installBtn = document.getElementById("installBtn");
 
@@ -382,10 +493,10 @@
     function updateInstallButton() {
       if (!installBtn) return;
       if (isAppInstalled()) {
-        installBtn.textContent = "Aplikasi Sudah di Download";
+        installBtn.textContent = "✓ Aplikasi Sudah di Download";
         installBtn.disabled = true;
       } else {
-        installBtn.textContent = "Download Aplikasi";
+        installBtn.textContent = "📲 Download Aplikasi";
         installBtn.disabled = false;
       }
     }
