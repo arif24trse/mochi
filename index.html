@@ -32,6 +32,70 @@
       position: relative;
     }
 
+    /* Animasi Loading Screen (Splash Screen) */
+    #loadingScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #1b1526 0%, #2d1f3d 55%, #1f2238 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #loadingScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .loader-heart {
+      font-size: 3.6rem;
+      color: #ff6b9d;
+      text-shadow: 0 0 24px rgba(255, 107, 157, 0.7);
+      animation: heartbeat 1s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.2); }
+      45% { transform: scale(0.95); }
+      65% { transform: scale(1.15); }
+    }
+    .loader-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #f4f6fb;
+      letter-spacing: 0.4px;
+    }
+    .loader-title span {
+      color: #ff6b9d;
+    }
+    .loader-sub {
+      font-size: 0.85rem;
+      color: #f9a8d4;
+      margin-top: -8px;
+    }
+    .loader-bar {
+      width: 210px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .loader-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff6b9d, #a855f7);
+      border-radius: 999px;
+      animation: fillBar 1.7s ease-in-out forwards;
+    }
+    @keyframes fillBar {
+      0% { width: 0%; }
+      60% { width: 78%; }
+      100% { width: 100%; }
+    }
+
     /* Animasi Love Melayang di Background */
     .hearts-bg {
       position: fixed;
@@ -255,6 +319,16 @@
   </style>
 </head>
 <body>
+  <!-- LAYAR ANIMASI LOADING -->
+  <div id="loadingScreen">
+    <div class="loader-heart">♥</div>
+    <div class="loader-title">Mochi <span>ICHA ♥</span></div>
+    <div class="loader-sub">Menyiapkan Mochi untuk kamu...</div>
+    <div class="loader-bar">
+      <div class="loader-bar-fill"></div>
+    </div>
+  </div>
+
   <div class="hearts-bg" id="heartsBg"></div>
 
   <div class="card">
@@ -333,6 +407,14 @@
   </div>
 
   <script>
+    // Sembunyikan layar loading setelah animasi selesai
+    window.addEventListener("load", () => {
+      const loader = document.getElementById("loadingScreen");
+      setTimeout(() => {
+        if (loader) loader.classList.add("hide");
+      }, 1800);
+    });
+
     const TOPIC_CMD = "mochi/ayip/control";
     const TOPIC_STATUS = "mochi/ayip/status";
     const BROKER_URL = "wss://broker.hivemq.com:8884/mqtt";
